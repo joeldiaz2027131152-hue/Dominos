@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Dominó Premium | Juego Clásico</title>
+    <meta name="description" content="Juega al dominó clásico contra la CPU con un diseño premium en modo oscuro.">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dominó">
+    <link rel="apple-touch-icon" href="icon-512.png">
+
+    <!-- Fonts & Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=20260522-007">
+</head>
+<body>
+
+    <!-- ===== PANTALLA DE INICIO ===== -->
+    <div id="start-screen" class="screen active">
+        <div class="start-content glass-card">
+            <div class="logo-wrap">
+                <div class="domino-logo">
+                    <span class="logo-dot"></span>
+                    <span class="logo-dot"></span>
+                    <span class="logo-dot"></span>
+                    <span class="logo-divider"></span>
+                    <span class="logo-dot"></span>
+                </div>
+            </div>
+            <h1>DOMINÓ</h1>
+            <p class="subtitle">Clásico Juego de Fichas · 1 vs CPU</p>
+            <!-- Configuración del Modo de Juego -->
+            <div class="multiplayer-config">
+                <p class="theme-selector-title">👥 Cantidad de Jugadores:</p>
+                <div class="mode-select-btns">
+                    <button type="button" class="btn mode-btn active" data-players="2">2 Jugadores</button>
+                    <button type="button" class="btn mode-btn" data-players="3">3 Jugadores</button>
+                    <button type="button" class="btn mode-btn" data-players="4">4 Jugadores</button>
+                </div>
+                
+                <!-- Slots de Jugadores -->
+                <div class="player-slots-list">
+                    <div class="player-slot" data-slot="0">
+                        <span class="slot-num">1</span>
+                        <input type="text" class="slot-name-input" id="p0-name" value="Tú">
+                        <button type="button" class="btn slot-type-btn active" id="p0-type" data-type="human" disabled>👤 Humano</button>
+                    </div>
+                    <div class="player-slot" data-slot="1">
+                        <span class="slot-num">2</span>
+                        <input type="text" class="slot-name-input" id="p1-name" value="CPU 1">
+                        <button type="button" class="btn slot-type-btn toggle-type" id="p1-type" data-type="cpu">🤖 CPU</button>
+                    </div>
+                    <div class="player-slot hidden" data-slot="2">
+                        <span class="slot-num">3</span>
+                        <input type="text" class="slot-name-input" id="p2-name" value="CPU 2">
+                        <button type="button" class="btn slot-type-btn toggle-type" id="p2-type" data-type="cpu">🤖 CPU</button>
+                    </div>
+                    <div class="player-slot hidden" data-slot="3">
+                        <span class="slot-num">4</span>
+                        <input type="text" class="slot-name-input" id="p3-name" value="CPU 3">
+                        <button type="button" class="btn slot-type-btn toggle-type" id="p3-type" data-type="cpu">🤖 CPU</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Selector de Temas en el Menú de Inicio -->
+            <div class="start-theme-selector">
+                <p class="theme-selector-title">🎨 Selecciona el Tema de la Mesa:</p>
+                <div class="theme-grid">
+                    <button class="theme-grid-opt active" data-theme="teal-fjord">
+                        <span class="theme-dot" style="background: linear-gradient(135deg, #22d3ee, #0e7490);"></span> Teal Fjord
+                    </button>
+                    <button class="theme-grid-opt" data-theme="classic-casino">
+                        <span class="theme-dot" style="background: linear-gradient(135deg, #10b981, #042f1a);"></span> Casino Verde
+                    </button>
+                    <button class="theme-grid-opt" data-theme="cyberpunk-glow">
+                        <span class="theme-dot" style="background: linear-gradient(135deg, #ec4899, #38bdf8);"></span> Cyberpunk ⚡
+                    </button>
+                    <button class="theme-grid-opt" data-theme="volcanic-amber">
+                        <span class="theme-dot" style="background: linear-gradient(135deg, #f97316, #110500);"></span> Magma Amber 🔥
+                    </button>
+                </div>
+            </div>
+
+            <button id="start-btn" class="btn primary-btn glow-btn">Comenzar Partida</button>
+            <div style="display: flex; gap: 8px; justify-content: center; width: 100%;">
+                <button id="demo-chuchazo-btn" class="btn secondary-btn" style="margin-top:0.5rem;font-size:0.75rem;opacity:0.7; flex: 1;">🐐 Demo Chuchazo</button>
+                <button id="demo-capicu-btn" class="btn secondary-btn" style="margin-top:0.5rem;font-size:0.75rem;opacity:0.7; flex: 1;">📯 Demo Capicú</button>
+            </div>
+            <button id="rules-start-btn" class="btn secondary-btn" style="margin-top:0.3rem;font-size:0.75rem;opacity:0.7">📖 Reglas</button>
+        </div>
+    </div>
+
+    <!-- ===== PANTALLA DE JUEGO ===== -->
+    <div id="game-screen" class="screen">
+        <div class="app-container">
+
+            <!-- Header -->
+            <header class="game-header">
+                <div class="header-left">
+                    <button id="menu-btn" class="btn icon-btn" title="Menú">&#8592;</button>
+                </div>
+                <div id="scoreboard" class="scoreboard">
+                    <!-- Generado dinámicamente -->
+                </div>
+                <div class="header-right" style="position: relative;">
+                    <button id="theme-btn" class="btn icon-btn" title="Cambiar Tema">🎨</button>
+                    <button id="rules-btn" class="btn icon-btn" title="Reglas">❓</button>
+                    <button id="sound-btn" class="btn icon-btn" title="Sonido">🔊</button>
+                    <button id="new-game-btn" class="btn secondary-btn">Nueva</button>
+
+                    <!-- Menú flotante de temas -->
+                    <div id="theme-menu" class="theme-menu glass-card hidden">
+                        <button class="theme-option active" data-theme="teal-fjord">
+                            <span class="theme-dot" style="background: linear-gradient(135deg, #22d3ee, #0e7490);"></span> Teal Fjord
+                        </button>
+                        <button class="theme-option" data-theme="classic-casino">
+                            <span class="theme-dot" style="background: linear-gradient(135deg, #10b981, #042f1a);"></span> Casino Verde
+                        </button>
+                        <button class="theme-option" data-theme="cyberpunk-glow">
+                            <span class="theme-dot" style="background: linear-gradient(135deg, #ec4899, #38bdf8);"></span> Cyberpunk ⚡
+                        </button>
+                        <button class="theme-option" data-theme="volcanic-amber">
+                            <span class="theme-dot" style="background: linear-gradient(135deg, #f97316, #110500);"></span> Magma Amber 🔥
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div id="status-message" class="status-text">Iniciando...</div>
+            </div>
+
+            <!-- Main Game Area -->
+            <main class="game-area">
+
+                <!-- Opponents Section -->
+                <section id="opponents-section" class="player-section opponents-section glass-card">
+                    <!-- Generado dinámicamente -->
+                </section>
+
+                <!-- Board -->
+                <section class="board-section glass-card">
+                    <div class="board-header">
+                        <div class="boneyard-badge">
+                            <span class="boneyard-icon">📦</span>
+                            <span>Pozo: <strong id="boneyard-count">14</strong></span>
+                        </div>
+                        
+                        <!-- Área de interacción con la IA -->
+                        <div class="ai-interaction-wrap">
+                            <button id="ai-chat-btn" class="btn secondary-btn" title="Interactuar con la CPU">
+                                💬 Charlar
+                            </button>
+                            <div id="ai-interaction-menu" class="ai-interaction-menu glass-card hidden">
+                                <button class="ai-interaction-opt" data-msg="taunt">😏 Provocar</button>
+                                <button class="ai-interaction-opt" data-msg="praise">👏 Felicitar</button>
+                                <button class="ai-interaction-opt" data-msg="ask">❓ Preguntar</button>
+                                <button class="ai-interaction-opt" data-msg="joke">😂 Chiste</button>
+                            </div>
+                        </div>
+
+                        <div class="board-actions">
+                            <button id="draw-btn" class="btn draw-btn hidden">⬇ Robar</button>
+                            <button id="pass-btn" class="btn pass-btn hidden">➡ Pasar</button>
+                        </div>
+                    </div>
+                    <div id="board" class="board-area">
+                        <div class="board-empty-msg" id="board-empty-msg">
+                            <span>Mesa vacía — ¡coloca la primera ficha!</span>
+                        </div>
+                        <div id="board-tiles" class="board-tiles"></div>
+                    </div>
+                </section>
+
+                <!-- Player Section -->
+                <section class="player-section my-section glass-card">
+                    <div class="section-label">
+                        <span class="player-avatar">👤</span>
+                        <span>Tú &mdash; <strong id="player-count">7</strong> fichas</span>
+                    </div>
+                    <div id="player-tiles" class="tiles-row"></div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== MODAL FIN DE JUEGO ===== -->
+    <div id="game-over-modal" class="modal-overlay hidden">
+        <div class="modal-box glass-card">
+            <div id="result-emoji" class="result-emoji">🏆</div>
+            <h2 id="winner-title">¡Juego Terminado!</h2>
+            <p id="winner-message" class="winner-message"></p>
+            <div id="score-display" class="score-display hidden">
+                <div id="round-detail" class="round-detail"></div>
+                <div class="score-totals">
+                    <div class="score-row total-row"><span>👤 Total Tú:</span><strong id="player-score">0</strong></div>
+                    <div class="score-row total-row"><span>🤖 Total CPU:</span><strong id="cpu-score">0</strong></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="play-again-btn" class="btn primary-btn glow-btn">Siguiente Ronda</button>
+                <button id="back-menu-btn" class="btn secondary-btn">Menú Principal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sounds.js?v=20260522-007"></script>
+    <!-- ===== MODAL DE REGLAS ===== -->
+    <div id="rules-modal" class="modal-overlay hidden">
+        <div class="modal-box glass-card rules-modal-box">
+            <h2>📖 Reglas del Dominó</h2>
+            <div class="rules-scroll">
+                <div class="rule-section">
+                    <h3>🎮 Cómo Jugar</h3>
+                    <ul>
+                        <li>Cada jugador recibe <strong>7 fichas</strong> al inicio</li>
+                        <li>Coloca fichas que <strong>coincidan</strong> con los extremos de la cadena</li>
+                        <li>Haz click en una ficha válida para jugarla</li>
+                        <li>Si la ficha puede ir en ambos extremos, podrás elegir dónde ponerla</li>
+                    </ul>
+                </div>
+                <div class="rule-section">
+                    <h3>📦 Robar y Pasar</h3>
+                    <ul>
+                        <li>Si no puedes jugar, <strong>roba del pozo</strong></li>
+                        <li>Si el pozo está vacío y no puedes jugar, <strong>pasa turno</strong></li>
+                        <li>Si ninguno puede jugar = <strong>Tranca</strong> (gana quien tiene menos puntos en mano)</li>
+                    </ul>
+                </div>
+                <div class="rule-section">
+                    <h3>🏆 Sistema de Puntos</h3>
+                    <ul>
+                        <li>El ganador de cada ronda suma puntos:</li>
+                        <li><strong>Bono por victoria:</strong> 1ra=100, 2da=75, 3ra=50, 4ta=25, 5ta+=0</li>
+                        <li><strong>+ fichas del rival:</strong> suma de todos los números en sus fichas</li>
+                        <li>Primer jugador en llegar a <strong>500 puntos</strong> gana la partida</li>
+                    </ul>
+                </div>
+                <div class="rule-section">
+                    <h3>🐐 CHUCHAZO</h3>
+                    <ul>
+                        <li>Si ganas con el <strong>doble blanco (0|0)</strong> como última ficha...</li>
+                        <li>¡Recibes <strong>+100 puntos extra!</strong></li>
+                        <li>¡Y una celebración de cabrita! 🐐</li>
+                    </ul>
+                </div>
+                <div class="rule-section">
+                    <h3>📯 CAPICÚ</h3>
+                    <ul>
+                        <li>Si ganas la ronda con tu última ficha y <strong>ambos extremos de la mesa quedan con el mismo número</strong>...</li>
+                        <li>¡Recibes <strong>+100 puntos adicionales!</strong></li>
+                        <li>¡Suena el cuerno vikingo épico! 🛡️</li>
+                    </ul>
+                </div>
+                <div class="rule-section">
+                    <h3>📌 Reglas Adicionales</h3>
+                    <ul>
+                        <li>El ganador de cada ronda <strong>empieza la siguiente</strong></li>
+                        <li>En empate por tranca, nadie suma puntos</li>
+                        <li>El doble más alto empieza la primera ronda</li>
+                    </ul>
+                </div>
+            </div>
+            <button id="close-rules-btn" class="btn primary-btn">Entendido 👍</button>
+        </div>
+    </div>
+
+    <!-- ===== PANTALLA DE TRÁNSITO DE TURNO SECRETO ===== -->
+    <div id="turn-overlay" class="modal-overlay hidden">
+        <div class="modal-box glass-card turn-overlay-box">
+            <div class="turn-avatar">👥</div>
+            <h2 id="turn-title">Turno del Siguiente Jugador</h2>
+            <p id="turn-instructions" class="turn-instructions">Entrega el dispositivo al siguiente jugador.</p>
+            <div class="turn-actions">
+                <button id="reveal-tiles-btn" class="btn primary-btn glow-btn">👁️ Revelar mis Fichas</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js?v=20260522-007"></script>
+    <script>
+        // Register Service Worker — siempre verifica si hay una nueva versión
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', {
+                updateViaCache: 'none'  // el navegador NUNCA usa HTTP cache para sw.js
+            }).then(reg => {
+                // Verificar actualizaciones cada vez que se carga la página
+                reg.update();
+            }).catch(() => {});
+
+            // Cuando un nuevo SW toma el control, recargar la página automáticamente
+            // para que el usuario siempre vea la versión más reciente
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    refreshing = true;
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
